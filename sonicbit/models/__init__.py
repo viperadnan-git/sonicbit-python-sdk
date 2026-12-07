@@ -1,4 +1,3 @@
-from .app import App
 from .auth_response import AuthResponse
 from .file import File
 from .file_list import FileList
@@ -11,7 +10,6 @@ from .user_details import UserDetails
 __all__ = [
     "AuthResponse",
     "UserDetails",
-    "App",
     "StorageDetails",
     "PathInfo",
     "PathInfoItem",
