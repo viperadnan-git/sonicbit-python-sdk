@@ -52,18 +52,7 @@ The `token` and `token_handler` constructor arguments from older releases are ac
 
 ### User Module
 
-The `User` module provides methods for interacting with the user's account, such as getting their user details and storage details.
-
-#### User Details
-
-To get the user's details, you can use the `get_user_details` method:
-
-```python
-details = sb.get_user_details()
-print(details)
-```
-
-This will print a `UserDetails` object containing information about the user's account, such as their email, plan name, and more.
+The `User` module provides methods for interacting with the user's account, such as getting storage details.
 
 #### Storage Details
 
