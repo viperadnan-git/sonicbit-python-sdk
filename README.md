@@ -40,27 +40,15 @@ files = sb.list_files()
 print(files)
 ```
 
-### Token Handling
+### Authentication
 
-By default, the SDK will store your authentication token in a file named `.sonicbit.cache` in the current working directory. If you want to specify a different location for the token file, you can pass a `token_handler` argument to the `SonicBit` constructor:
+Authentication is handled with a server-managed session cookie (`sb_jwt`) that is established automatically when you create the client — no token management is needed:
 
 ```python
-sb = SonicBit(
-    email="your_email@example.com",
-    password="your_password",
-    token_handler=MyTokenHandler(),
-)
+sb = SonicBit(email="your_email@example.com", password="your_password")
 ```
 
-The `token_handler` should implement the following methods:
-
--   `read(email: str) -> str | None`: Reads the token for the given email from the token file.
--   `write(email: str, token: str) -> None`: Writes the token for the given email to the token file.
-
-The `token_handler` is optional and will default to a `TokenFileHandler` if not provided.
-
-> [!TIP]  
-> You can use the `TokenHandler` class to store and update tokens in a database or other storage mechanism. Simply implement the `read` and `write` methods and pass an instance of your custom class to the `SonicBit` constructor. This will allow you to store tokens in a secure location and easily update them as needed.
+The `token` and `token_handler` constructor arguments from older releases are accepted for backwards compatibility but ignored: the 2026 my.sonicbit.net API no longer uses Bearer tokens. If a session expires mid-use, the client re-authenticates transparently and replays the request.
 
 ### User Module
 
