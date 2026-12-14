@@ -1,16 +1,20 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from sonicbit.base import SonicBitBase
 from sonicbit.models.path_info import PathInfo
+
+
+@runtime_checkable
+class RemoteTaskClient(Protocol):
+    def delete_remote_download(self, id: int) -> bool: ...
 
 
 class RemoteTask(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    client: SonicBitBase = Field(exclude=True)
+    client: RemoteTaskClient = Field(exclude=True)
     id: int
     name: str
     url: str

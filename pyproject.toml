@@ -40,6 +40,7 @@ dev = [
 
 [tool.nizm.hooks]
 ruff = { cmd = "uvx ruff check --fix {staged_files} && uvx ruff format {staged_files}", glob = "*.py" }
+ty = { cmd = "uvx ty check", glob = "*.py" }
 
 [tool.ruff.lint]
 select = ["F", "I"]

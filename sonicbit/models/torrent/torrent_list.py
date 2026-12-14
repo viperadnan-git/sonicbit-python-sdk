@@ -5,22 +5,21 @@ from typing import Dict
 from httpx import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from sonicbit.base import SonicBitBase
 from sonicbit.errors import InvalidResponseError, SonicBitError
-from sonicbit.models.torrent.torrent import Torrent
+from sonicbit.models.torrent.torrent import Torrent, TorrentClient
 from sonicbit.models.torrent.torrent_info import TorrentInfo
 
 
 class TorrentList(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    client: SonicBitBase = Field(exclude=True)
+    client: TorrentClient = Field(exclude=True)
     torrents: Dict[str, Torrent]
     info: TorrentInfo
     raw: dict = Field(exclude=True)
 
     @staticmethod
-    def from_response(client: SonicBitBase, response: Response) -> "TorrentList":
+    def from_response(client: TorrentClient, response: Response) -> "TorrentList":
         try:
             json_data = response.json()
         except JSONDecodeError:

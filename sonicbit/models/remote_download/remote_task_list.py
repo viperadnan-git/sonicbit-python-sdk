@@ -4,9 +4,9 @@ from json import JSONDecodeError
 from httpx import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from sonicbit.base import SonicBitBase
 from sonicbit.errors import InvalidResponseError, SonicBitError
 from sonicbit.models.path_info import PathInfo
+from sonicbit.models.remote_download.remote_task import RemoteTaskClient
 
 from .remote_task import RemoteTask
 
@@ -14,12 +14,12 @@ from .remote_task import RemoteTask
 class RemoteTaskList(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    client: SonicBitBase = Field(exclude=True)
+    client: RemoteTaskClient = Field(exclude=True)
     tasks: list[RemoteTask]
     raw: dict = Field(exclude=True)
 
     @staticmethod
-    def from_response(client: SonicBitBase, response: Response) -> "RemoteTaskList":
+    def from_response(client: RemoteTaskClient, response: Response) -> "RemoteTaskList":
         try:
             json_data = response.json()
         except JSONDecodeError:

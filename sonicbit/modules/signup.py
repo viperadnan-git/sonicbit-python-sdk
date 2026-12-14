@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 
 from sonicbit.base import SonicBitBase
 from sonicbit.constants import Constants
@@ -10,7 +11,10 @@ logger = logging.getLogger(__name__)
 class Signup(SonicBitBase):
     @staticmethod
     def signup(
-        name: str, email: str, password: str, otp_callback: callable = None
+        name: str,
+        email: str,
+        password: str,
+        otp_callback: Callable[[str], str] | None = None,
     ) -> bool | str:
         """Signup to SonicBit."""
 
