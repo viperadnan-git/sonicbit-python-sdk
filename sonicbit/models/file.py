@@ -1,29 +1,11 @@
 from datetime import datetime
-from typing import List, Protocol, runtime_checkable
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from sonicbit.models.path_info import PathInfo
 
 
-class FileListing(Protocol):
-    @property
-    def items(self) -> List["File"]: ...
-
-
-@runtime_checkable
-class FileClient(Protocol):
-    def list_files(self, path: PathInfo = ...) -> FileListing: ...
-
-    def delete_file(
-        self, file: "File | PathInfo", is_directory: bool = False
-    ) -> bool: ...
-
-
 class File(BaseModel):
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    client: FileClient = Field(exclude=True)
     name: str
     size: int
     path: str
@@ -38,9 +20,8 @@ class File(BaseModel):
     raw: dict = Field(exclude=True)
 
     @staticmethod
-    def from_dict(client: FileClient, data: dict) -> "File":
+    def from_dict(data: dict) -> "File":
         return File(
-            client=client,
             name=data["name"],
             size=data["size"],
             path=data["path"],
@@ -57,12 +38,3 @@ class File(BaseModel):
 
     def __str__(self) -> str:
         return self.model_dump_json(indent=4)
-
-    def delete(self) -> bool:
-        return self.client.delete_file(file=self, is_directory=self.is_directory)
-
-    @property
-    def items(self) -> List["File"]:
-        if self.is_directory:
-            return self.client.list_files(path=self.path_info).items
-        return [self]

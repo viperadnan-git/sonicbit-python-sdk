@@ -106,7 +106,7 @@ class Torrent(SonicBitBase):
     def list_torrents(self) -> TorrentList:
         logger.debug("Listing all torrents")
         response = self._request(method="GET", url=self.url("/seedbox/list"))
-        return TorrentList.from_response(self, response)
+        return TorrentList.from_response(response)
 
     def get_torrent_details(self, hash: str) -> TorrentDetails:
         logger.debug("Fetching torrent details hash=%s", hash)

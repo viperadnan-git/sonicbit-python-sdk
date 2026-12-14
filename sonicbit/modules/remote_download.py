@@ -36,7 +36,7 @@ class RemoteDownload(SonicBitBase):
 
         response = self._request(method="GET", url=self.url("/remote-download/list"))
 
-        return RemoteTaskList.from_response(self, response)
+        return RemoteTaskList.from_response(response)
 
     def delete_remote_download(self, id: int) -> bool:
         logger.debug("Deleting remote download id=%s", id)

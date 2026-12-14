@@ -1,22 +1,19 @@
 from json import JSONDecodeError
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from sonicbit.errors import InvalidResponseError
-from sonicbit.models.remote_download.remote_task import RemoteTask, RemoteTaskClient
+from sonicbit.models.remote_download.remote_task import RemoteTask
 
 
 class RemoteTaskList(BaseModel):
     """Remote-download task list from ``GET /api/remote-download/list``."""
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    client: RemoteTaskClient = Field(exclude=True)
     tasks: list[RemoteTask]
     raw: dict = Field(exclude=True)
 
     @staticmethod
-    def from_response(client: RemoteTaskClient, response) -> "RemoteTaskList":
+    def from_response(response) -> "RemoteTaskList":
         try:
             json_data = response.json()
         except JSONDecodeError:
@@ -32,8 +29,7 @@ class RemoteTaskList(BaseModel):
             tasks_data = json_data.get("list") or []
 
         return RemoteTaskList(
-            client=client,
-            tasks=[RemoteTask.from_dict(client, t) for t in tasks_data],
+            tasks=[RemoteTask.from_dict(t) for t in tasks_data],
             raw=json_data,
         )
 

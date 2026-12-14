@@ -1,19 +1,7 @@
 from datetime import datetime
-from typing import List, Protocol, runtime_checkable
+from typing import List
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from sonicbit.models.torrent.torrent_details import TorrentDetails
-from sonicbit.models.torrent.torrent_file import TorrentFile
-
-
-@runtime_checkable
-class TorrentClient(Protocol):
-    def get_torrent_details(self, hash: str) -> TorrentDetails: ...
-
-    def delete_torrent(
-        self, _hash: str | List[str], with_file: bool = False
-    ) -> List[str]: ...
+from pydantic import BaseModel, Field
 
 
 class Torrent(BaseModel):
@@ -24,9 +12,6 @@ class Torrent(BaseModel):
     ``sizeText``, ``priv``, ``multiFile``.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    client: TorrentClient = Field(exclude=True)
     name: str
     hash: str
     size: int = 0
@@ -46,11 +31,3 @@ class Torrent(BaseModel):
 
     def __str__(self) -> str:
         return self.model_dump_json(indent=4)
-
-    @property
-    def files(self) -> List[TorrentFile]:
-        return self.client.get_torrent_details(self.hash).files
-
-    def delete(self, with_file: bool = False) -> bool:
-        deleted_hash = self.client.delete_torrent(self.hash, with_file)
-        return deleted_hash == [self.hash]
