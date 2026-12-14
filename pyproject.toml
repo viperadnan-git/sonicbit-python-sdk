@@ -39,7 +39,7 @@ dev = [
 ]
 
 [tool.nizm.hooks]
-ruff = { cmd = "ruff check --fix {staged_files} && ruff format {staged_files}", glob = "*.py" }
+ruff = { cmd = "uvx ruff check --fix {staged_files} && uvx ruff format {staged_files}", glob = "*.py" }
 
 [tool.ruff.lint]
 select = ["F", "I"]

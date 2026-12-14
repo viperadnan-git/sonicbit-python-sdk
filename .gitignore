@@ -11,6 +11,9 @@ build/
 *.egg-info/
 sonicbit/_version.py
 
+# local secrets
+.env
+
 # development test files
 test.py
 test.json
