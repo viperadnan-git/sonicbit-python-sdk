@@ -21,6 +21,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/viperadnan-git/sonicbit-python-sdk"
 Repository = "https://github.com/viperadnan-git/sonicbit-python-sdk"
+Documentation = "https://sonicbit.readthedocs.io/"
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]
