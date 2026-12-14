@@ -41,6 +41,20 @@ pip install sonicbit
 
 </section>
 
+<aside class="sb-disclaimer" aria-labelledby="sb-disclaimer-title" markdown>
+
+:lucide-triangle-alert:{ .sb-disclaimer__icon }
+
+<div markdown>
+
+<p class="sb-disclaimer__title" id="sb-disclaimer-title">Not made or supported by SonicBit</p>
+
+This is a community project. It uses the same private API as the SonicBit web app, so a change on their side can break it without warning. Check [SonicBit's terms of service](https://www.sonicbit.net/terms) before you automate your account. The software comes with no warranty; see the [license](https://github.com/viperadnan-git/sonicbit-python-sdk/blob/main/LICENSE).
+
+</div>
+
+</aside>
+
 <section class="sb-split" markdown>
 
 <div markdown>
@@ -76,7 +90,5 @@ Every call returns a typed [pydantic](https://docs.pydantic.dev) model or raises
 </div>
 
 </section>
-
-<p class="sb-note">Unofficial. SonicBit does not support this SDK and can change its API at any time; use it within their terms of service.</p>
 
 </div>

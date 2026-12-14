@@ -1,21 +1,27 @@
+/* Colours from sonicbit.net; dark mode uses their values as-is. */
 :root {
-  --sb-blue: #3c5bf0;
-  --sb-shade: #1e2c8f;
-  --sb-rim: #8b6cf6;
-  --sb-yellow: #ffd43b;
-  --sb-paper: #f5f7ff;
-  --sb-ink: #141a3a;
-  --md-primary-fg-color: var(--sb-blue);
-  --md-primary-fg-color--light: #6b83f5;
-  --md-primary-fg-color--dark: var(--sb-shade);
-  --md-accent-fg-color: var(--sb-rim);
+  --sb-accent: #5865e0;
+  --sb-rim: #b87bea;
+  --sb-flow: linear-gradient(100deg, #8b96f5 8%, #b87bea 52%, #f073a0 96%);
+  --sb-arrive: #f073a0;
+  --md-primary-fg-color: var(--sb-accent);
+  --md-primary-fg-color--light: #7886f0;
+  --md-primary-fg-color--dark: #3d47b8;
+  --md-accent-fg-color: #7886f0;
 }
 
 [data-md-color-scheme="slate"] {
-  --sb-paper: #161b3d;
-  --sb-ink: #e8ebff;
-  --sb-shade: #aab6ff;
-  --md-primary-fg-color: #7d93ff;
+  --sb-accent: #7886f0;
+  --md-default-bg-color: #0b0c10;
+  --md-default-fg-color: #e6ecf4;
+  --md-default-fg-color--light: #8b97aa;
+  --md-default-fg-color--lighter: #5f6169;
+  --md-default-fg-color--lightest: #ffffff1f;
+  --md-code-bg-color: #0e0e11;
+  --md-primary-fg-color: #7886f0;
+  --md-primary-fg-color--light: #8b96f5;
+  --md-accent-fg-color: #8b96f5;
+  --md-typeset-a-color: #8b96f5;
 }
 
 .sb-sr-only {
@@ -27,13 +33,24 @@
   white-space: nowrap;
 }
 
-/* Hero */
+/* Hero: a quiet periwinkle tint of the page colour. */
 .sb-hero {
+  --sb-paper: #eceefe;
+  --sb-ink: #0b0c10;
+  --sb-shade: #1e2350;
   margin: 0 0 3rem;
+  border: 1px solid #dfe2fc;
   padding: 3rem clamp(1.25rem, 4vw, 3.5rem) 2.5rem;
   background: var(--sb-paper);
   border-radius: 1.25rem;
   color: var(--sb-ink);
+}
+
+[data-md-color-scheme="slate"] .sb-hero {
+  --sb-paper: #151935;
+  --sb-ink: #e6ecf4;
+  --sb-shade: #e6ecf4;
+  border-color: #ffffff14;
 }
 
 .md-typeset .sb-title {
@@ -71,8 +88,9 @@
   margin: 0 0.5rem 0.5rem 0;
 }
 
-/* The page-level edit button would sit on the hero. */
-.md-content:has(.sb-home) .md-content__button {
+/* The home page needs no edit button or heading anchors. */
+.md-content:has(.sb-home) .md-content__button,
+.md-content:has(.sb-home) .headerlink {
   display: none;
 }
 
@@ -107,11 +125,11 @@
 }
 
 .sb-track::before {
-  background: color-mix(in srgb, var(--sb-shade) 25%, transparent);
+  background: color-mix(in srgb, var(--sb-shade) 30%, transparent);
 }
 
 .sb-track::after {
-  background: var(--sb-yellow);
+  background: var(--sb-flow);
   transform-origin: left;
   animation: sb-fill 1.8s cubic-bezier(0.6, 0, 0.2, 1) 0.3s both;
 }
@@ -136,20 +154,17 @@
   z-index: 1;
   width: var(--dot);
   height: var(--dot);
-  box-sizing: border-box;
-  border: 3px solid var(--sb-shade);
   border-radius: 50%;
-  background: var(--sb-paper);
+  background: #8b96f5;
+}
+
+/* Each stop takes the gradient's colour at its position. */
+.sb-stop:nth-child(2)::before {
+  background: #b87bea;
 }
 
 .sb-stop:last-child::before {
-  border-color: var(--sb-yellow);
-  background: var(--sb-yellow);
-  animation: sb-arrive 0.3s ease-out 2s both;
-}
-
-@keyframes sb-arrive {
-  from { border-color: var(--sb-shade); background: var(--sb-paper); }
+  background: var(--sb-arrive);
 }
 
 .sb-stop__name {
@@ -193,13 +208,49 @@
   margin: 0.15rem 0 0;
 }
 
-.md-typeset .sb-note {
-  max-width: 40em;
-  padding-top: 1rem;
-  border-top: 1px solid var(--md-default-fg-color--lightest);
-  font-size: 0.8rem;
-  color: var(--md-default-fg-color--light);
+/* Disclaimer: plain and readable, but quieter than the hero. */
+.sb-disclaimer {
+  --sb-warn: #b45309;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+  max-width: 46rem;
+  margin: 0 0 3rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--sb-warn) 45%, transparent);
+  border-radius: 0.75rem;
 }
+
+[data-md-color-scheme="slate"] .sb-disclaimer {
+  --sb-warn: #fbbf24;
+}
+
+.md-typeset .sb-disclaimer > p {
+  margin: 0;
+}
+
+.md-typeset .sb-disclaimer__icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.05rem;
+  color: var(--sb-warn);
+}
+
+.md-typeset .sb-disclaimer .sb-disclaimer__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.md-typeset .sb-disclaimer__title {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+}
+
+.md-typeset .sb-disclaimer p:last-child {
+  margin: 0;
+  line-height: 1.6;
+}
+
 
 @media (max-width: 52em) {
   .sb-split {
@@ -230,13 +281,12 @@
     bottom: -1.65rem;
     left: calc(-2rem + var(--dot) / 2 - 2px);
     width: 4px;
-    background: color-mix(in srgb, var(--sb-shade) 25%, transparent);
+    background: color-mix(in srgb, var(--sb-shade) 30%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb-track::after,
-  .sb-stop:last-child::before {
+  .sb-track::after {
     animation: none;
   }
 }
