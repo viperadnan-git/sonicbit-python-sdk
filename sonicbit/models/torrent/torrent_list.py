@@ -27,6 +27,8 @@ class TorrentList(BaseModel):
 
         if msg := json_data.get("msg"):
             raise SonicBitError(f"Failed to get torrent list: {msg}")
+        if json_data.get("unauthorized") or json_data.get("ok") is False:
+            raise SonicBitError(f"Failed to get torrent list: {str(json_data)[:200]}")
 
         torrents_data = json_data.get("torrents") or []
 

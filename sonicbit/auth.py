@@ -3,6 +3,7 @@ import threading
 import warnings
 
 from sonicbit.base import SonicBitBase
+from sonicbit.constants import Constants
 from sonicbit.errors import AuthError
 from sonicbit.models import AuthResponse
 
@@ -75,18 +76,43 @@ class Auth(SonicBitBase):
     # ------------------------------------------------------------------
 
     def _request(self, *args, **kwargs):
+        # Endpoints disagree on how they reject a missing session (401,
+        # "unauthorized": true, 502, 400), so refresh an absent or expired
+        # cookie up front and react to the explicit signals afterwards.
+        if not self._has_session_cookie():
+            self._relogin(self._session_gen, "session cookie missing or expired")
+
         gen = self._session_gen
         response = super()._request(*args, **kwargs)
 
-        if response.status_code == 401 and not self._url_is_login(args, kwargs):
-            with self._refresh_lock:
-                # Skip if another thread already re-logged in after our request.
-                if self._session_gen == gen:
-                    logger.debug("Received 401, re-logging in as email=%s", self._email)
-                    self.login_session()
+        if self._is_unauthenticated(response) and not self._url_is_login(args, kwargs):
+            self._relogin(gen, f"HTTP {response.status_code} unauthenticated")
             response = super()._request(*args, **kwargs)
 
         return response
+
+    def _relogin(self, gen: int, reason: str) -> None:
+        with self._refresh_lock:
+            # Skip if another thread already re-logged in since `gen`.
+            if self._session_gen == gen:
+                logger.debug("Re-logging in as email=%s: %s", self._email, reason)
+                self.login_session()
+
+    def _has_session_cookie(self) -> bool:
+        return any(
+            cookie.name == Constants.SESSION_COOKIE and not cookie.is_expired()
+            for cookie in self.session.cookies.jar
+        )
+
+    @staticmethod
+    def _is_unauthenticated(response) -> bool:
+        if response.status_code == 401:
+            return True
+        try:
+            body = response.json()
+        except ValueError:
+            return False
+        return isinstance(body, dict) and body.get("unauthorized") is True
 
     @staticmethod
     def _url_is_login(args, kwargs) -> bool:
