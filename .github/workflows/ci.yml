@@ -44,3 +44,6 @@ jobs:
 
             - name: Build docs
               run: uv run --locked --group docs zensical build --strict
+
+            - name: Validate Read the Docs config
+              run: uvx check-jsonschema --builtin-schema vendor.readthedocs .readthedocs.yaml
