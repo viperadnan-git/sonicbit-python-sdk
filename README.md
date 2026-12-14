@@ -8,7 +8,7 @@ An unofficial Python client for [SonicBit](https://sonicbit.net): manage torrent
 **Documentation: https://sonicbit.readthedocs.io/**
 
 > [!WARNING]
-> SonicBit does not support this SDK and can change its API at any time. Use it at your own risk and within SonicBit's terms of service.
+> **Not made or supported by SonicBit.** This is a community project. It uses the same private API as the SonicBit web app, so a change on their side can break it without warning. Check [SonicBit's terms of service](https://www.sonicbit.net/terms) before you automate your account.
 
 ## Install
 
