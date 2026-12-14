@@ -30,16 +30,16 @@ class StorageDetails(BaseModel):
         if msg := json_data.get("msg"):
             raise SonicBitError(f"Failed to get storage details: {msg}")
 
-        used = int(json_data.get("usedBytes", 0))
-        total = int(json_data.get("totalBytes", 0))
+        used = int(json_data.get("usedBytes") or 0)
+        total = int(json_data.get("totalBytes") or 0)
         percent = round(used / total * 100, 2) if total else 0.0
 
         return StorageDetails(
             used_bytes=used,
             total_bytes=total,
             percent=percent,
-            stats=json_data.get("stats", {}),
-            breakdown=json_data.get("breakdown", []),
+            stats=json_data.get("stats") or {},
+            breakdown=json_data.get("breakdown") or [],
             raw=json_data,
         )
 

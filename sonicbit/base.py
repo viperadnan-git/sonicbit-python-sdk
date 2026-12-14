@@ -45,6 +45,11 @@ class SonicBitBase:
         return self.session.request(method, url, **kwargs)
 
     @staticmethod
+    @retry(
+        stop=stop_after_attempt(MAX_API_RETRIES),
+        wait=wait_exponential(multiplier=1, min=1, max=5),
+        retry=retry_if_exception_type(TRANSIENT_ERRORS),
+    )
     def _static_request(method: str, url: str, **kwargs):
         """One-off request outside any client session (e.g. login)."""
         from curl_cffi.requests import Session  # noqa: PLC0415

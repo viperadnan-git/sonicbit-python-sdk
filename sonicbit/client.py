@@ -9,9 +9,8 @@ from sonicbit.modules.user import User
 class SonicBit(Auth, Signup, User, File, Torrent, RemoteDownload):
     """SonicBit API client (2026 my.sonicbit.net platform).
 
-    ``token``/``token_handler`` are accepted for backwards compatibility but
-    ignored — the platform now authenticates with a server-managed ``sb_jwt``
-    session cookie established at construction time.
+    ``token``/``token_handler`` are deprecated and ignored (a password login
+    always runs); the platform authenticates with the ``sb_jwt`` session cookie.
     """
 
     def __init__(
