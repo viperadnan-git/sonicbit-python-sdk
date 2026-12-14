@@ -1,16 +1,15 @@
 import logging
 from json import JSONDecodeError
 
-from sonicbit.base import SonicBitBase
+from sonicbit.base import Resource
 from sonicbit.errors import InvalidResponseError
-from sonicbit.models import File as FileType
-from sonicbit.models import FileList, PathInfo
+from sonicbit.models import File, FileList, PathInfo
 
 logger = logging.getLogger(__name__)
 
 
-class File(SonicBitBase):
-    def list_files(self, path: PathInfo | None = None) -> FileList:
+class Files(Resource):
+    def list(self, path: PathInfo | None = None) -> FileList:
         """List My Drive contents via ``POST /api/drive/list``."""
         if path is None:
             path = PathInfo.root()
@@ -24,12 +23,10 @@ class File(SonicBitBase):
         )
         return FileList.from_response(response)
 
-    def delete_file(
-        self, file: FileType | PathInfo, is_directory: bool = False
-    ) -> bool:
+    def delete(self, file: File | PathInfo, is_directory: bool = False) -> bool:
         """Delete a My Drive item via ``POST /api/drive/delete``."""
         inode = None
-        if isinstance(file, FileType):
+        if isinstance(file, File):
             is_directory = file.is_directory
             inode = file.raw.get("in")
             file = file.path_info
