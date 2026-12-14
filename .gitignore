@@ -18,3 +18,6 @@ sonicbit/_version.py
 test.py
 test.json
 .claude/settings.local.json
+
+# Docs
+site/

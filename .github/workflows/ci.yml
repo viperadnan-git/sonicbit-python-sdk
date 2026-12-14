@@ -41,3 +41,6 @@ jobs:
 
             - name: Import built package
               run: uv run --isolated --no-project --with dist/*.whl python -c "import sonicbit"
+
+            - name: Build docs
+              run: uv run --locked --group docs zensical build --strict
