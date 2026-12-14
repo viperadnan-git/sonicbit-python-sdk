@@ -144,7 +144,7 @@ class Torrent(SonicBitBase):
 
         deleted_hash = []
         for key, value in json_data.items():
-            if key in hash:
+            if key in _hash:
                 if value:
                     deleted_hash.append(key)
 
