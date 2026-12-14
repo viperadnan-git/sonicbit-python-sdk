@@ -40,8 +40,11 @@ jobs:
 
             - name: Publish to PyPI
               uses: pypa/gh-action-pypi-publish@release/v1
+              with:
+                  skip-existing: true
 
             - name: Create GitHub release
-              run: gh release create ${{ github.ref_name }} --generate-notes
+              run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --generate-notes
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  TAG: ${{ github.ref_name }}
