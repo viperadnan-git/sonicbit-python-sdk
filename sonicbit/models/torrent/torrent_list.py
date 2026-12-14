@@ -2,25 +2,22 @@ from datetime import datetime
 from json import JSONDecodeError
 from typing import Dict
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from sonicbit.errors import InvalidResponseError, SonicBitError
-from sonicbit.models.torrent.torrent import Torrent, TorrentClient
+from sonicbit.models.torrent.torrent import Torrent
 from sonicbit.models.torrent.torrent_info import TorrentInfo
 
 
 class TorrentList(BaseModel):
     """Torrent list from ``GET /api/seedbox/list``."""
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    client: TorrentClient = Field(exclude=True)
     torrents: Dict[str, Torrent]
     info: TorrentInfo
     raw: dict = Field(exclude=True)
 
     @staticmethod
-    def from_response(client: TorrentClient, response) -> "TorrentList":
+    def from_response(response) -> "TorrentList":
         try:
             json_data = response.json()
         except JSONDecodeError:
@@ -35,7 +32,6 @@ class TorrentList(BaseModel):
 
         torrents = {
             t["id"]: Torrent(
-                client=client,
                 name=t["name"],
                 hash=t["id"],
                 size=int(float(t.get("gb", 0) or 0) * 1024**3),
@@ -56,7 +52,6 @@ class TorrentList(BaseModel):
         }
 
         return TorrentList(
-            client=client,
             torrents=torrents,
             info=TorrentInfo.from_dict(json_data.get("stats") or {}),
             raw=json_data,

@@ -1,12 +1,7 @@
 from datetime import datetime, timezone
-from typing import Optional, Protocol, runtime_checkable
+from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field
-
-
-@runtime_checkable
-class RemoteTaskClient(Protocol):
-    def delete_remote_download(self, id: int) -> bool: ...
+from pydantic import BaseModel, Field
 
 
 class RemoteTask(BaseModel):
@@ -15,9 +10,6 @@ class RemoteTask(BaseModel):
     Field mapping is tolerant — key availability varies with task state.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    client: RemoteTaskClient = Field(exclude=True)
     id: int
     name: str = ""
     url: str = ""
@@ -31,7 +23,7 @@ class RemoteTask(BaseModel):
         return self.model_dump_json(indent=4)
 
     @staticmethod
-    def from_dict(client: RemoteTaskClient, data: dict) -> "RemoteTask":
+    def from_dict(data: dict) -> "RemoteTask":
         created = None
         if ts := data.get("ts"):
             try:
@@ -51,7 +43,6 @@ class RemoteTask(BaseModel):
             status = "downloading"
 
         return RemoteTask(
-            client=client,
             id=int(data.get("id", 0) or 0),
             name=data.get("name", ""),
             url=data.get("sourceUrl", ""),
@@ -61,6 +52,3 @@ class RemoteTask(BaseModel):
             created_at=created,
             raw=data,
         )
-
-    def delete(self) -> bool:
-        return self.client.delete_remote_download(self.id)

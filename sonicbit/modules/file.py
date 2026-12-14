@@ -22,7 +22,7 @@ class File(SonicBitBase):
             url=self.url("/drive/list"),
             json={"pathInfo": path.serialized},
         )
-        return FileList.from_response(self, response)
+        return FileList.from_response(response)
 
     def delete_file(
         self, file: FileType | PathInfo, is_directory: bool = False
