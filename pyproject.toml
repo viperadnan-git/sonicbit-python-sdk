@@ -36,6 +36,8 @@ version-file = "sonicbit/_version.py"
 
 [dependency-groups]
 dev = [
+    "pytest>=9.2.0",
+    "pytest-httpserver>=1.2.1",
     "ruff>=0.15.4",
 ]
 
@@ -46,3 +48,10 @@ ty = { cmd = "uvx ty check", glob = "*.py" }
 [tool.ruff.lint]
 select = ["F", "I"]
 fixable = ["F401", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "-m", "not integration"]
+markers = [
+    "integration: calls the live SonicBit API with SONICBIT_TEST_EMAIL and SONICBIT_TEST_PASSWORD from the environment or .env (run: uv run pytest -m integration)",
+]
