@@ -1,7 +1,8 @@
 import logging
+from json import JSONDecodeError
 
 from sonicbit.base import SonicBitBase
-from sonicbit.errors import SonicBitError
+from sonicbit.errors import InvalidResponseError, SonicBitError
 from sonicbit.models import RemoteTaskList
 from sonicbit.models.path_info import PathInfo
 
@@ -15,11 +16,13 @@ class RemoteDownload(SonicBitBase):
 
         logger.debug("Adding remote download url=%s path=%s", url, path.path)
 
-        json_data = self._request(
-            method="POST",
-            url=self.url("/remote-download/add"),
-            json={"url": url, "path": path.path},
-        ).json()
+        json_data = self._json(
+            self._request(
+                method="POST",
+                url=self.url("/seedbox/remote-download"),
+                json={"urls": [url], "path": path.path},
+            )
+        )
 
         if not json_data.get("ok", False):
             raise SonicBitError(
@@ -38,15 +41,24 @@ class RemoteDownload(SonicBitBase):
     def delete_remote_download(self, id: int) -> bool:
         logger.debug("Deleting remote download id=%s", id)
 
-        json_data = self._request(
-            method="POST",
-            url=self.url("/remote-download/delete"),
-            json={"task_id": id},
-        ).json()
+        json_data = self._json(
+            self._request(
+                method="POST",
+                url=self.url("/remote-download/delete"),
+                json={"task_id": id},
+            )
+        )
 
-        if not json_data.get("ok", False):
+        if not json_data.get("success", json_data.get("ok", False)):
             raise SonicBitError(
                 f"Failed to delete remote download: {json_data.get('msg')}"
             )
 
         return True
+
+    @staticmethod
+    def _json(response) -> dict:
+        try:
+            return response.json()
+        except JSONDecodeError:
+            raise InvalidResponseError.from_response(response) from None

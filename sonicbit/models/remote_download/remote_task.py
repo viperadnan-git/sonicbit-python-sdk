@@ -32,22 +32,32 @@ class RemoteTask(BaseModel):
 
     @staticmethod
     def from_dict(client: RemoteTaskClient, data: dict) -> "RemoteTask":
-        added = data.get("addedTs") or data.get("added")
         created = None
-        if added:
+        if ts := data.get("ts"):
             try:
-                created = datetime.fromtimestamp(int(added), tz=timezone.utc)
+                created = datetime.fromtimestamp(int(ts) / 1000, tz=timezone.utc)
             except (ValueError, TypeError, OSError):
                 created = None
+
+        progress = int(data.get("pct") or 0)
+        error = data.get("error")
+        if error:
+            status = "error"
+        elif data.get("queued"):
+            status = "queued"
+        elif progress >= 100:
+            status = "completed"
+        else:
+            status = "downloading"
 
         return RemoteTask(
             client=client,
             id=int(data.get("id", 0) or 0),
             name=data.get("name", ""),
-            url=data.get("url", ""),
-            status=data.get("status", ""),
-            progress=int(data.get("pct") or data.get("percent") or 0),
-            error=data.get("error"),
+            url=data.get("sourceUrl", ""),
+            status=status,
+            progress=progress,
+            error=error,
             created_at=created,
             raw=data,
         )

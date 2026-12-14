@@ -18,7 +18,9 @@ class File(SonicBitBase):
         logger.debug("Listing files path=%s", path.path)
 
         response = self._request(
-            method="POST", url=self.url("/drive/list"), json={"path": path.path}
+            method="POST",
+            url=self.url("/drive/list"),
+            json={"pathInfo": path.serialized},
         )
         return FileList.from_response(self, response)
 
