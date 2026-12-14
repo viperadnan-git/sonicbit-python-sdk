@@ -1,3 +1,4 @@
+from curl_cffi.requests import HttpMethod
 from curl_cffi.requests.exceptions import ConnectionError as CurlConnectionError
 from curl_cffi.requests.exceptions import RequestException as RequestsError
 from curl_cffi.requests.exceptions import Timeout as CurlTimeout
@@ -41,7 +42,7 @@ class SonicBitBase:
         wait=wait_exponential(multiplier=1, min=1, max=5),
         retry=retry_if_exception_type(TRANSIENT_ERRORS),
     )
-    def _request(self, method: str, url: str, **kwargs):
+    def _request(self, method: HttpMethod, url: str, **kwargs):
         return self.session.request(method, url, **kwargs)
 
     @staticmethod
@@ -50,7 +51,7 @@ class SonicBitBase:
         wait=wait_exponential(multiplier=1, min=1, max=5),
         retry=retry_if_exception_type(TRANSIENT_ERRORS),
     )
-    def _static_request(method: str, url: str, **kwargs):
+    def _static_request(method: HttpMethod, url: str, **kwargs):
         """One-off request outside any client session (e.g. login)."""
         from curl_cffi.requests import Session  # noqa: PLC0415
 
