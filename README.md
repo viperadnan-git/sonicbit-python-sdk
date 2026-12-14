@@ -40,42 +40,19 @@ files = sb.list_files()
 print(files)
 ```
 
-### Token Handling
+### Authentication
 
-By default, the SDK will store your authentication token in a file named `.sonicbit.cache` in the current working directory. If you want to specify a different location for the token file, you can pass a `token_handler` argument to the `SonicBit` constructor:
+Authentication is handled with a server-managed session cookie (`sb_jwt`) that is established automatically when you create the client — no token management is needed:
 
 ```python
-sb = SonicBit(
-    email="your_email@example.com",
-    password="your_password",
-    token_handler=MyTokenHandler(),
-)
+sb = SonicBit(email="your_email@example.com", password="your_password")
 ```
 
-The `token_handler` should implement the following methods:
-
--   `read(email: str) -> str | None`: Reads the token for the given email from the token file.
--   `write(email: str, token: str) -> None`: Writes the token for the given email to the token file.
-
-The `token_handler` is optional and will default to a `TokenFileHandler` if not provided.
-
-> [!TIP]  
-> You can use the `TokenHandler` class to store and update tokens in a database or other storage mechanism. Simply implement the `read` and `write` methods and pass an instance of your custom class to the `SonicBit` constructor. This will allow you to store tokens in a secure location and easily update them as needed.
+The `token` and `token_handler` constructor arguments and `sonicbit.handlers` from older releases still import and are accepted, but are ignored and emit a `DeprecationWarning`: the 2026 my.sonicbit.net API no longer uses Bearer tokens, so a password login always runs. If a session expires mid-use, the client re-authenticates transparently and replays the request.
 
 ### User Module
 
-The `User` module provides methods for interacting with the user's account, such as getting their user details and storage details.
-
-#### User Details
-
-To get the user's details, you can use the `get_user_details` method:
-
-```python
-details = sb.get_user_details()
-print(details)
-```
-
-This will print a `UserDetails` object containing information about the user's account, such as their email, plan name, and more.
+The `User` module provides methods for interacting with the user's account, such as getting storage details.
 
 #### Storage Details
 
@@ -219,39 +196,11 @@ The `Signup` module provides methods for signing up to SonicBit.
 To sign up to SonicBit, you can use the `signup` method:
 
 ```python
-def otp_callback(email):
-    return input(f"Enter OTP for {email}: ")
-
-
-success = SonicBit.signup("John Doe", "email@example.com", "password", otp_callback)
+success = SonicBit.signup("John Doe", "email@example.com", "password")
 print(success)
 ```
 
-This will return `True` if the signup was successful, or `False` if there was an error.
-
-> [!NOTE]  
-> If `otp_callback` is provided the `signup` method will automatically complete the signup process by submitting the OTP code and skipping tutorial. If `otp_callback` is not provided, the user will need to manually complete the signup process by submitting the OTP code and skipping tutorial. Once signup is complete, the user can use the `submit_otp` method to submit the OTP code.
-
-#### Submit OTP
-
-To submit the OTP code, you can use the `submit_otp` method:
-
-```python
-success = SonicBit.submit_otp("123456")
-print(success)
-```
-
-This will return `True` if the OTP code was successfully submitted, or `False` if there was an error.
-
-#### Complete Signup Tutorial (Optional)
-
-To complete the signup tutorial, you can use the `_complete_tutorial` method:
-
-```python
-SonicBit._complete_tutorial("token")
-```
-
-This will mark the tutorial as completed and allow the user to access their account.
+This returns `True` if the signup was successful and raises `SonicBitError` otherwise. Finish verification from the email SonicBit sends: OTP submission (`otp_callback`, `submit_otp`) is not yet supported on the current API and raises `SonicBitError`.
 
 ## Contributing
 

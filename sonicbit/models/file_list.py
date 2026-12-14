@@ -1,10 +1,9 @@
 from json import JSONDecodeError
 from typing import List
 
-from httpx import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from sonicbit.errors import InvalidResponseError
+from sonicbit.errors import InvalidResponseError, SonicBitError
 from sonicbit.models.file import File, FileClient
 
 
@@ -16,11 +15,18 @@ class FileList(BaseModel):
     raw: list = Field(exclude=True)
 
     @staticmethod
-    def from_response(client: FileClient, response: Response) -> "FileList":
+    def from_response(client: FileClient, response) -> "FileList":
         try:
             json_data = response.json()
         except JSONDecodeError:
             raise InvalidResponseError.from_response(response) from None
+
+        if msg := json_data.get("msg"):
+            raise SonicBitError(f"Failed to list files: {msg}")
+        if response.status_code >= 400 or json_data.get("success") is False:
+            raise SonicBitError(
+                f"Failed to list files: HTTP {response.status_code} {json_data}"
+            )
 
         result = json_data.get("result", [])
         items = [File.from_dict(client, item) for item in result]

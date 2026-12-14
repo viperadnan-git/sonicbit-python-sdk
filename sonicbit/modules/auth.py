@@ -1,91 +1,94 @@
 import logging
 import threading
+import warnings
 
 from sonicbit.base import SonicBitBase
-from sonicbit.constants import Constants
-from sonicbit.handlers.token_handler import TokenHandler
+from sonicbit.errors import AuthError
 from sonicbit.models import AuthResponse
 
 logger = logging.getLogger(__name__)
 
 
 class Auth(SonicBitBase):
+    """Session-cookie authentication for the my.sonicbit.net API.
+
+    ``POST /api/auth/login`` validates the credentials and sets the
+    ``sb_jwt`` session cookie; every other endpoint authenticates with that
+    cookie alone (no Bearer token anymore). A 401 from any endpoint triggers
+    a single transparent re-login and request replay.
+    """
+
     def __init__(
         self,
         email: str,
         password: str,
-        token: str | None,
-        token_handler: TokenHandler,
-    ):
+        token: str | None = None,  # deprecated: kept for API compatibility
+        token_handler=None,  # deprecated: kept for API compatibility
+    ) -> None:
         super().__init__()
-        self._refresh_lock = threading.Lock()  # prevents concurrent token refreshes
-        logger.debug("Initializing auth for email=%s", email)
+        self._refresh_lock = threading.Lock()  # prevents concurrent re-logins
         self._email = email
         self._password = password
-        self._token_handler = token_handler
-        self.session.headers.update(Constants.API_HEADERS)
+        # Bumped on every successful login; lets concurrent 401s share one re-login.
+        self._session_gen = 0
 
-        if not token:
-            token = self._get_token()
-
-        self.session.headers.update({"Authorization": f"Bearer {token}"})
-        self._authenticate_session()
-
-    def _get_token(self) -> str:
-        logger.debug("Retrieving token for email=%s", self._email)
-        token = self._token_handler.read(self._email)
-        if token:
-            logger.debug("Token found in cache for email=%s", self._email)
-            return token
-
-        return self._refresh_token()
-
-    def _refresh_token(self) -> str:
-        logger.debug("Refreshing token for email=%s", self._email)
-        auth = self.login(self._email, self._password)
-        self._token_handler.write(self._email, auth)
-        token = auth.token
-        self.session.headers.update({"Authorization": f"Bearer {token}"})
-        self._authenticate_session()
-        return token
-
-    def _authenticate_session(self):
-        """Perform a session-based login to store the web session cookie
-        (e.g. sonicbit_session) in the shared cookie jar. This is required
-        by endpoints like /api/file-manager that rely on the cookie rather
-        than the Bearer token alone."""
-        logger.debug("Authenticating web session for email=%s", self._email)
-        response = self.session.post(
-            self.url("/web/login"),
-            json={"email": self._email, "password": self._password},
-        )
-        if response.status_code != 200:
-            logger.warning(
-                "Web session authentication failed for email=%s: %s %s",
-                self._email,
-                response.status_code,
-                response.reason_phrase,
+        if token or token_handler:
+            warnings.warn(
+                "token/token_handler are ignored: the SonicBit API now uses "
+                "cookie sessions only",
+                DeprecationWarning,
+                stacklevel=3,
             )
 
+        self.login_session()
+
+    # ------------------------------------------------------------------
+    # Login / re-login
+    # ------------------------------------------------------------------
+
+    def login_session(self) -> AuthResponse:
+        """Authenticate and store the sb_jwt session cookie on the client."""
+        logger.debug("Logging in as email=%s", self._email)
+        response = super()._request(
+            method="POST",
+            url=self.url("/auth/login"),
+            json={"email": self._email, "password": self._password},
+        )
+        auth = AuthResponse.from_response(response)
+        if auth.require_2fa_verification:
+            raise AuthError("Login requires 2FA verification, which is not supported")
+        self._session_gen += 1
+        return auth
+
+    @staticmethod
+    def login(email: str, password: str) -> AuthResponse:
+        """Standalone login check; returns the response without persisting a session."""
+        response = SonicBitBase._static_request(
+            method="POST",
+            url=SonicBitBase.url("/auth/login"),
+            json={"email": email, "password": password},
+        )
+        return AuthResponse.from_response(response)
+
+    # ------------------------------------------------------------------
+    # Request wrapper: transparent re-login on expired sessions
+    # ------------------------------------------------------------------
+
     def _request(self, *args, **kwargs):
+        gen = self._session_gen
         response = super()._request(*args, **kwargs)
 
-        if response.status_code == 401:
+        if response.status_code == 401 and not self._url_is_login(args, kwargs):
             with self._refresh_lock:
-                logger.debug("Received 401, refreshing token for email=%s", self._email)
-                self._refresh_token()
-                response = super()._request(*args, **kwargs)
+                # Skip if another thread already re-logged in after our request.
+                if self._session_gen == gen:
+                    logger.debug("Received 401, re-logging in as email=%s", self._email)
+                    self.login_session()
+            response = super()._request(*args, **kwargs)
 
         return response
 
     @staticmethod
-    def login(email: str, password: str) -> AuthResponse:
-        logger.info("Logging in as email=%s", email)
-        response = SonicBitBase._static_request(
-            method="POST",
-            url=SonicBitBase.url("/web/login"),
-            json={"email": email, "password": password},
-            headers=Constants.API_HEADERS,
-        )
-
-        return AuthResponse.from_response(response)
+    def _url_is_login(args, kwargs) -> bool:
+        url = kwargs.get("url") or (args[1] if len(args) > 1 else "")
+        return "/auth/login" in str(url)
