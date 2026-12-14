@@ -4,12 +4,11 @@ dynamic = ["version"]
 description = "An unofficial Python SDK for SonicBit which uses the internal API to interact with the application."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "GPL-3.0-only"
+license = "GPL-3.0-or-later"
 authors = [{ name = "Adnan Ahmad", email = "viperadnan@gmail.com" }]
 keywords = ["sonicbit", "python", "sdk"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
 ]
 dependencies = [
