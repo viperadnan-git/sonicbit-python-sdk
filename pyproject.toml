@@ -39,6 +39,10 @@ dev = [
     "pytest-httpserver>=1.2.1",
     "ruff>=0.15.4",
 ]
+docs = [
+    "mkdocstrings-python>=2.0.11",
+    "zensical>=0.1.6",
+]
 
 [tool.nizm.hooks]
 ruff = { cmd = "uvx ruff check --fix {staged_files} && uvx ruff format {staged_files}", glob = "*.{py,md}" }

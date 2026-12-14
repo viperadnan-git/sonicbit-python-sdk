@@ -1,0 +1,84 @@
+[project]
+site_name = "SonicBit Python SDK"
+site_description = "Unofficial Python SDK for SonicBit"
+site_url = "https://sonicbit.readthedocs.io/"
+repo_url = "https://github.com/viperadnan-git/sonicbit-python-sdk"
+repo_name = "sonicbit-python-sdk"
+edit_uri = "edit/main/docs/"
+copyright = "GPL-3.0-or-later"
+extra_css = ["stylesheets/home.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = "getting-started.md" },
+  { "Guide" = [
+    "guide/authentication.md",
+    "guide/torrents.md",
+    "guide/files.md",
+    "guide/remote-downloads.md",
+    "guide/storage.md",
+    "guide/errors.md",
+  ] },
+  { "Migrating" = "migrating.md" },
+  { "API reference" = "reference.md" },
+  { "Contributing" = "contributing.md" },
+]
+
+[project.theme]
+logo = "assets/logo.svg"
+favicon = "assets/logo.svg"
+font.text = "Instrument Sans"
+font.code = "JetBrains Mono"
+icon.repo = "fontawesome/brands/github"
+features = [
+  "content.code.annotate",
+  "content.code.copy",
+  "content.tabs.link",
+  "content.action.edit",
+  "navigation.instant",
+  "navigation.sections",
+  "navigation.footer",
+  "navigation.top",
+  "toc.follow",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle = { icon = "lucide/moon", name = "Switch to dark mode" }
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle = { icon = "lucide/sun", name = "Switch to light mode" }
+
+[project.markdown_extensions]
+admonition = {}
+pymdownx.details = {}
+pymdownx.superfences = {}
+pymdownx.highlight = {}
+pymdownx.inlinehilite = {}
+toc = { permalink = true }
+attr_list = {}
+md_in_html = {}
+pymdownx.tabbed.alternate_style = true
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["."]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+show_source = false
+show_root_heading = true
+show_if_no_docstring = true
+members_order = "source"
+merge_init_into_class = true
+separate_signature = true
+show_signature_annotations = true
+filters = ["!^_"]
