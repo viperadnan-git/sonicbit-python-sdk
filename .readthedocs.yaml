@@ -1,0 +1,24 @@
+# https://docs.readthedocs.com/platform/stable/intro/zensical.html
+version: 2
+
+build:
+  os: ubuntu-lts-latest
+  tools:
+    python: "3.14"
+  jobs:
+    # Neither sphinx nor mkdocs is set, so the build is ours to run.
+    build:
+      html:
+        # zensical.toml can't read env vars: point site_url at this version.
+        - sed -i "s|^site_url = .*|site_url = \"$READTHEDOCS_CANONICAL_URL\"|" zensical.toml
+        - zensical build --strict
+        - mkdir -p $READTHEDOCS_OUTPUT/html
+        - cp -r site/. $READTHEDOCS_OUTPUT/html/
+
+# Read the Docs installs uv, creates the virtualenv and runs `uv sync --group docs`.
+python:
+  install:
+    - method: uv
+      command: sync
+      groups:
+        - docs
