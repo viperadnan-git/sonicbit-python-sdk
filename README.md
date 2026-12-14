@@ -30,7 +30,7 @@ To use the SDK, you need to create an instance of the `SonicBit` class and provi
 ```python
 from sonicbit import SonicBit
 
-sb = SonicBit(email='your_email@example.com', password='your_password')
+sb = SonicBit(email="your_email@example.com", password="your_password")
 ```
 
 Once you have an instance of `SonicBit`, you can use its various methods to interact with the application. For example, to list the files in your storage:
@@ -45,7 +45,11 @@ print(files)
 By default, the SDK will store your authentication token in a file named `.sonicbit.cache` in the current working directory. If you want to specify a different location for the token file, you can pass a `token_handler` argument to the `SonicBit` constructor:
 
 ```python
-sb = SonicBit(email='your_email@example.com', password='your_password', token_handler=MyTokenHandler())
+sb = SonicBit(
+    email="your_email@example.com",
+    password="your_password",
+    token_handler=MyTokenHandler(),
+)
 ```
 
 The `token_handler` should implement the following methods:
@@ -217,6 +221,7 @@ To sign up to SonicBit, you can use the `signup` method:
 ```python
 def otp_callback(email):
     return input(f"Enter OTP for {email}: ")
+
 
 success = SonicBit.signup("John Doe", "email@example.com", "password", otp_callback)
 print(success)
