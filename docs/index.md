@@ -1,4 +1,6 @@
 ---
+title: Script your SonicBit seedbox in Python
+description: "Unofficial Python SDK for SonicBit. Add torrents, fetch files from any URL into My Drive and check your storage quota from Python scripts."
 icon: lucide/house
 hide:
   - navigation
@@ -6,13 +8,11 @@ hide:
   - footer
 ---
 
-# Home { .sb-sr-only }
-
 <div class="sb-home" markdown>
 
 <section class="sb-hero" markdown>
 
-<h2 class="sb-title">Script your SonicBit seedbox in Python.</h2>
+# Script your SonicBit seedbox in Python. { .sb-title }
 
 <p class="sb-lede">Add torrents, pull files from any URL into My Drive and check your quota without opening the web app. It logs in once and keeps the session alive.</p>
 

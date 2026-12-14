@@ -1,4 +1,5 @@
 ---
+description: "Add torrents from magnet links, .torrent URLs or files, then list, inspect and delete them on your SonicBit seedbox with sb.torrents."
 icon: lucide/magnet
 ---
 

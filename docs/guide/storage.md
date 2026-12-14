@@ -1,4 +1,5 @@
 ---
+description: "Check SonicBit storage quota and usage, or wipe My Drive, from Python with sb.storage."
 icon: lucide/hard-drive
 ---
 

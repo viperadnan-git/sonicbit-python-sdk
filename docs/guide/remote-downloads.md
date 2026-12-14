@@ -1,4 +1,5 @@
 ---
+description: "Have SonicBit download a file from any URL straight into My Drive, then track and delete those tasks with sb.remote_downloads."
 icon: lucide/link
 ---
 

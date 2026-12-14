@@ -1,4 +1,5 @@
 ---
+description: "Move from the flat SonicBit SDK methods to the grouped API: every deprecated name with its replacement, and the model helpers that were removed."
 icon: lucide/arrow-right-left
 ---
 

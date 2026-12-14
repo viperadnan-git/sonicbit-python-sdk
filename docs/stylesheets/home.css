@@ -1,13 +1,14 @@
-/* Colours from sonicbit.net; dark mode uses their values as-is. */
+/* Colours from sonicbit.net; dark mode uses their values as-is, light mode
+   darkens the accents to keep text contrast at 4.5:1. */
 :root {
-  --sb-accent: #5865e0;
+  --sb-accent: #4f5bd8;
   --sb-rim: #b87bea;
   --sb-flow: linear-gradient(100deg, #8b96f5 8%, #b87bea 52%, #f073a0 96%);
   --sb-arrive: #f073a0;
   --md-primary-fg-color: var(--sb-accent);
   --md-primary-fg-color--light: #7886f0;
   --md-primary-fg-color--dark: #3d47b8;
-  --md-accent-fg-color: #7886f0;
+  --md-accent-fg-color: #3d47b8;
 }
 
 [data-md-color-scheme="slate"] {
@@ -289,4 +290,20 @@
   .sb-track::after {
     animation: none;
   }
+}
+
+/* Text contrast of at least 4.5:1 (WCAG AA) in both schemes */
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary,
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary:is(:focus, :hover) {
+  color: var(--md-default-bg-color);
+}
+
+.md-typeset .md-button:not(.md-button--primary),
+.md-typeset .md-button:not(.md-button--primary):is(:focus, :hover) {
+  color: var(--md-default-fg-color);
+}
+
+/* The theme fades <small>, which drops the API labels below 4.5:1. */
+.md-typeset small.doc-label {
+  opacity: 1;
 }

@@ -1,4 +1,5 @@
 ---
+description: "Install the SonicBit Python SDK, log in and start your first torrent or remote download in a few minutes. Requires Python 3.11 or later."
 icon: lucide/rocket
 ---
 

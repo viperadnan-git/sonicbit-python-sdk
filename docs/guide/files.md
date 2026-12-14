@@ -1,4 +1,5 @@
 ---
+description: "List folders and delete files in SonicBit My Drive from Python with sb.files."
 icon: lucide/folder-open
 ---
 

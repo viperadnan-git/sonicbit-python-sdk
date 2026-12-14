@@ -1,4 +1,5 @@
 ---
+description: "The errors the SonicBit Python SDK raises, which failures it retries by itself, and how to turn on debug logging."
 icon: lucide/triangle-alert
 ---
 

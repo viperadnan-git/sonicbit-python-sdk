@@ -1,4 +1,5 @@
 ---
+description: "Log in to SonicBit from Python, check credentials, create an account, and how the SDK keeps your session alive and logs in again by itself."
 icon: lucide/key-round
 ---
 

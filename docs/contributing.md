@@ -1,4 +1,5 @@
 ---
+description: "Set up the SonicBit Python SDK for development with uv, run the unit and live tests, build the docs and send a pull request."
 icon: lucide/git-pull-request
 ---
 

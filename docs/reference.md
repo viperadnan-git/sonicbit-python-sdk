@@ -1,4 +1,5 @@
 ---
+description: "API reference for the SonicBit Python SDK: the client, its torrents, files, remote downloads and storage resources, models and errors."
 icon: lucide/braces
 ---
 
