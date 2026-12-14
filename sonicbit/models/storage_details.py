@@ -29,6 +29,10 @@ class StorageDetails(BaseModel):
 
         if msg := json_data.get("msg"):
             raise SonicBitError(f"Failed to get storage details: {msg}")
+        if error := json_data.get("error"):
+            raise SonicBitError(
+                f"Failed to get storage details: {error} (HTTP {response.status_code})"
+            )
 
         used = int(json_data.get("usedBytes") or 0)
         total = int(json_data.get("totalBytes") or 0)
