@@ -230,6 +230,13 @@ This returns `True` if the signup was successful and raises `SonicBitError` othe
 
 Contributions are welcome! If you find a bug or have a suggestion for a new feature, please open an issue or submit a pull request on the GitHub repository.
 
+Run the unit tests with `uv run pytest`. Integration tests call the live API and are skipped by default; to run them, put a test account's credentials in `.env` and run `uv run pytest -m integration`:
+
+```
+SONICBIT_TEST_EMAIL=you@example.com
+SONICBIT_TEST_PASSWORD=...
+```
+
 ## License
 
 This project is licensed under the GNU General Public License v3.0. See the [LICENSE](LICENSE) file for more details.
