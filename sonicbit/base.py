@@ -37,13 +37,17 @@ class SonicBitBase:
             headers=dict(Constants.API_HEADERS),
         )
 
+    def _request(self, method: HttpMethod, url: str, **kwargs):
+        return self._send(method, url, **kwargs)
+
+    # Retry lives here, not on _request, so subclasses can override _request.
     @retry(
         stop=stop_after_attempt(MAX_API_RETRIES),
         wait=wait_exponential(multiplier=1, min=1, max=5),
         retry=retry_if_exception_type(TRANSIENT_ERRORS),
         reraise=True,
     )
-    def _request(self, method: HttpMethod, url: str, **kwargs):
+    def _send(self, method: HttpMethod, url: str, **kwargs):
         return self.session.request(method, url, **kwargs)
 
     @staticmethod
