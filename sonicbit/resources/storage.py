@@ -1,19 +1,19 @@
 import logging
 
-from sonicbit.base import SonicBitBase
+from sonicbit.base import Resource
 from sonicbit.errors import SonicBitError
 from sonicbit.models.storage_details import StorageDetails
 
 logger = logging.getLogger(__name__)
 
 
-class User(SonicBitBase):
-    def get_storage_details(self) -> StorageDetails:
+class Storage(Resource):
+    def details(self) -> StorageDetails:
         logger.debug("Fetching storage details")
         response = self._request(method="GET", url=self.url("/storage/details"))
         return StorageDetails.from_response(response)
 
-    def clear_storage(self) -> bool:
+    def clear(self) -> bool:
         logger.debug("Clearing all storage")
         response = self._request(method="POST", url=self.url("/drive/clear"))
 

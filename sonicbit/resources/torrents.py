@@ -3,15 +3,15 @@ import os.path
 from json import JSONDecodeError
 from typing import List
 
-from sonicbit.base import SonicBitBase
+from sonicbit.base import Resource
 from sonicbit.errors import InvalidResponseError, SonicBitError
 from sonicbit.models import PathInfo, TorrentDetails, TorrentList
 
 logger = logging.getLogger(__name__)
 
 
-class Torrent(SonicBitBase):
-    def add_torrent(
+class Torrents(Resource):
+    def add(
         self,
         uri: str | List[str],
         path: PathInfo | None = None,
@@ -47,7 +47,7 @@ class Torrent(SonicBitBase):
 
         return list(uri)
 
-    def add_torrent_file(
+    def upload(
         self,
         local_path: str,
         path: PathInfo | None = None,
@@ -103,12 +103,12 @@ class Torrent(SonicBitBase):
         logger.debug("Torrent file uploaded successfully: %s", json_data)
         return True
 
-    def list_torrents(self) -> TorrentList:
+    def list(self) -> TorrentList:
         logger.debug("Listing all torrents")
         response = self._request(method="GET", url=self.url("/seedbox/list"))
         return TorrentList.from_response(response)
 
-    def get_torrent_details(self, hash: str) -> TorrentDetails:
+    def details(self, hash: str) -> TorrentDetails:
         logger.debug("Fetching torrent details hash=%s", hash)
         response = self._request(
             method="POST",
@@ -117,21 +117,19 @@ class Torrent(SonicBitBase):
         )
         return TorrentDetails.from_response(response)
 
-    def delete_torrent(
-        self, _hash: str | List[str], with_file: bool = False
-    ) -> List[str]:
+    def delete(self, hashes: str | List[str], with_file: bool = False) -> List[str]:
         """Delete torrent(s) via ``POST /api/seedbox/control``."""
-        logger.debug("Deleting torrent hash=%s with_file=%s", _hash, with_file)
+        logger.debug("Deleting torrent hash=%s with_file=%s", hashes, with_file)
 
-        if isinstance(_hash, str):
-            _hash = [_hash]
+        if isinstance(hashes, str):
+            hashes = [hashes]
 
         response = self._request(
             method="POST",
             url=self.url("/seedbox/control"),
             json={
                 "action": "delete",
-                "hashes": _hash,
+                "hashes": hashes,
                 "withFile": with_file,
             },
         )
@@ -142,4 +140,4 @@ class Torrent(SonicBitBase):
         if not json_data.get("ok", False):
             raise SonicBitError(f"Failed to delete torrent: {json_data}")
 
-        return list(_hash)
+        return list(hashes)

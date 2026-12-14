@@ -36,7 +36,7 @@ sb = SonicBit(email="your_email@example.com", password="your_password")
 Once you have an instance of `SonicBit`, you can use its various methods to interact with the application. For example, to list the files in your storage:
 
 ```python
-files = sb.list_files()
+files = sb.files.list()
 print(files)
 ```
 
@@ -50,16 +50,37 @@ sb = SonicBit(email="your_email@example.com", password="your_password")
 
 The `token` and `token_handler` constructor arguments and `sonicbit.handlers` from older releases still import and are accepted, but are ignored and emit a `DeprecationWarning`: the 2026 my.sonicbit.net API no longer uses Bearer tokens, so a password login always runs. If a session expires mid-use, the client re-authenticates transparently and replays the request.
 
-### User Module
+### Migrating from the flat API
 
-The `User` module provides methods for interacting with the user's account, such as getting storage details.
+Methods are now grouped by area. The old flat names still work but emit a `DeprecationWarning` and will be removed in the next major release:
+
+| Deprecated | Use instead |
+| --- | --- |
+| `sb.add_torrent()` | `sb.torrents.add()` |
+| `sb.add_torrent_file()` | `sb.torrents.upload()` |
+| `sb.list_torrents()` | `sb.torrents.list()` |
+| `sb.get_torrent_details()` | `sb.torrents.details()` |
+| `sb.delete_torrent()` | `sb.torrents.delete()` |
+| `sb.list_files()` | `sb.files.list()` |
+| `sb.delete_file()` | `sb.files.delete()` |
+| `sb.add_remote_download()` | `sb.remote_downloads.add()` |
+| `sb.list_remote_downloads()` | `sb.remote_downloads.list()` |
+| `sb.delete_remote_download()` | `sb.remote_downloads.delete()` |
+| `sb.get_storage_details()` | `sb.storage.details()` |
+| `sb.clear_storage()` | `sb.storage.clear()` |
+
+Model helper methods (`torrent.delete()`, `torrent.files`, `file.delete()`, `file.items`, `task.delete()`) were removed; models are plain data now. Pass their fields to the client instead, for example `sb.torrents.delete(torrent.hash)`.
+
+### Storage
+
+`sb.storage` covers storage usage and clearing the drive.
 
 #### Storage Details
 
-To get the storage details, you can use the `get_storage_details` method:
+To get the storage details, you can use the `storage.details` method:
 
 ```python
-details = sb.get_storage_details()
+details = sb.storage.details()
 print(details)
 ```
 
@@ -67,25 +88,28 @@ This will print a `StorageDetails` object containing information about the user'
 
 #### Clear Storage
 
-To clear the user's storage, you can use the `clear_storage` method:
+To clear the user's storage, you can use the `storage.clear` method:
 
 ```python
-success = sb.clear_storage()
+success = sb.storage.clear()
 print(success)
 ```
 
 This will return `True` if the storage was successfully cleared, or `False` if there was an error.
 
+> [!WARNING]
+> This deletes everything in My Drive, including the default folders (Photos, Music, Videos, Documents, Others).
+
 ### Torrent Management
 
-The `Torrent` module provides methods for interacting with the user's torrents, such as adding, listing, and deleting torrents.
+`sb.torrents` covers adding, uploading, listing, inspecting, and deleting torrents.
 
 #### Add Torrent
 
-To add a torrent, you can use the `add_torrent` method:
+To add a torrent, you can use the `torrents.add` method:
 
 ```python
-torrents = sb.add_torrent("https://example.com/torrent.torrent")
+torrents = sb.torrents.add("https://example.com/torrent.torrent")
 print(torrents)
 ```
 
@@ -93,10 +117,10 @@ This will return a list of torrent hashes that were added.
 
 #### List Torrents
 
-To list the user's torrents, you can use the `list_torrents` method:
+To list the user's torrents, you can use the `torrents.list` method:
 
 ```python
-torrents = sb.list_torrents()
+torrents = sb.torrents.list()
 print(torrents)
 ```
 
@@ -104,10 +128,10 @@ This will print a `TorrentList` object containing information about each torrent
 
 #### Get Torrent Details
 
-To get the details of a torrent, you can use the `get_torrent_details` method:
+To get the details of a torrent, you can use the `torrents.details` method:
 
 ```python
-details = sb.get_torrent_details("hash")
+details = sb.torrents.details("hash")
 print(details)
 ```
 
@@ -115,10 +139,10 @@ This will print a `TorrentDetails` object containing information about the torre
 
 #### Delete Torrent
 
-To delete a torrent, you can use the `delete_torrent` method:
+To delete a torrent, you can use the `torrents.delete` method:
 
 ```python
-success = sb.delete_torrent("hash")
+success = sb.torrents.delete("hash")
 print(success)
 ```
 
@@ -130,10 +154,10 @@ The `RemoteDownload` module provides methods for interacting with the user's rem
 
 #### Add Remote Download
 
-To add a remote download, you can use the `add_remote_download` method:
+To add a remote download, you can use the `remote_downloads.add` method:
 
 ```python
-success = sb.add_remote_download("https://example.com/file.torrent", PathInfo.root())
+success = sb.remote_downloads.add("https://example.com/file.torrent", PathInfo.root())
 print(success)
 ```
 
@@ -141,10 +165,10 @@ This will return `True` if the remote download was successfully added, or `False
 
 #### List Remote Downloads
 
-To list the user's remote downloads, you can use the `list_remote_downloads` method:
+To list the user's remote downloads, you can use the `remote_downloads.list` method:
 
 ```python
-downloads = sb.list_remote_downloads()
+downloads = sb.remote_downloads.list()
 print(downloads)
 ```
 
@@ -152,10 +176,10 @@ This will print a `RemoteTaskList` object containing information about each remo
 
 #### Delete Remote Download
 
-To delete a remote download, you can use the `delete_remote_download` method:
+To delete a remote download, you can use the `remote_downloads.delete` method:
 
 ```python
-success = sb.delete_remote_download(id)
+success = sb.remote_downloads.delete(id)
 print(success)
 ```
 
@@ -163,14 +187,14 @@ This will return `True` if the remote download was successfully deleted, or `Fal
 
 ### File Management
 
-The `File` module provides methods for interacting with the user's files, such as listing, deleting, and moving files.
+`sb.files` covers listing and deleting files in My Drive.
 
 #### List Files
 
-To list the user's files, you can use the `list_files` method:
+To list the user's files, you can use the `files.list` method:
 
 ```python
-files = sb.list_files()
+files = sb.files.list()
 print(files)
 ```
 
@@ -178,10 +202,10 @@ This will print a `FileList` object containing information about each file in th
 
 #### Delete File
 
-To delete a file, you can use the `delete_file` method:
+To delete a file, you can use the `files.delete` method:
 
 ```python
-success = sb.delete_file("path/to/file")
+success = sb.files.delete("path/to/file")
 print(success)
 ```
 

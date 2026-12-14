@@ -17,7 +17,7 @@ TRANSIENT_ERRORS = (RequestsError, CurlConnectionError, CurlTimeout, ConnectionE
 
 
 class SonicBitBase:
-    """Base class for all SonicBit modules.
+    """Base class for the SonicBit client.
 
     Every request goes through a ``curl_cffi`` session impersonating a real
     browser TLS stack. This is mandatory: SonicBit filters API traffic by
@@ -65,3 +65,15 @@ class SonicBitBase:
     @staticmethod
     def url(path: str) -> str:
         return f"{Constants.API_BASE_URL}{path}"
+
+
+class Resource:
+    """A group of API operations bound to a client's authenticated session."""
+
+    def __init__(self, client: SonicBitBase) -> None:
+        self._client = client
+
+    def _request(self, method: HttpMethod, url: str, **kwargs):
+        return self._client._request(method, url, **kwargs)
+
+    url = staticmethod(SonicBitBase.url)
