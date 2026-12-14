@@ -41,6 +41,7 @@ class SonicBitBase:
         stop=stop_after_attempt(MAX_API_RETRIES),
         wait=wait_exponential(multiplier=1, min=1, max=5),
         retry=retry_if_exception_type(TRANSIENT_ERRORS),
+        reraise=True,
     )
     def _request(self, method: HttpMethod, url: str, **kwargs):
         return self.session.request(method, url, **kwargs)
@@ -50,6 +51,7 @@ class SonicBitBase:
         stop=stop_after_attempt(MAX_API_RETRIES),
         wait=wait_exponential(multiplier=1, min=1, max=5),
         retry=retry_if_exception_type(TRANSIENT_ERRORS),
+        reraise=True,
     )
     def _static_request(method: HttpMethod, url: str, **kwargs):
         """One-off request outside any client session (e.g. login)."""
