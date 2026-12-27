@@ -88,7 +88,8 @@ class TorrentFile(BaseModel):
         if not dl_url and drive_path:
             dl_url = Constants.FILES_BASE_URL + drive_path
 
-        size_text = data.get("size") if isinstance(data.get("size"), str) else ""
+        raw_size = data.get("size")
+        size_text = raw_size if isinstance(raw_size, str) else ""
         size = _exact_bytes(data) or _parse_human_size(size_text)
         priority = data.get("priority", 0)
 

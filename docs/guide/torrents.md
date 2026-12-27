@@ -61,10 +61,31 @@ print(result.info.downloading, "downloading")
 ```python
 details = sb.torrents.details(hash)
 for file in details.files:
-    print(file.name, file.size, file.download_url)
+    print(file.path, file.size, file.is_skipped, file.download_url)
 ```
 
-A torrent whose metadata has not resolved yet returns empty `files` and `trackers` lists rather than an error.
+Each entry is a [`TorrentFile`](../reference.md#sonicbit.models.TorrentFile):
+
+- `path` is the file's location inside the torrent (`Subs/English.srt`); `name` is only the basename.
+- `size` is the exact byte count (`size_text` the human-readable form the web app shows).
+- `is_skipped` is `True` for files deselected on the seedbox (`prio == "skip"`); they are never downloaded there.
+- `download_url` is the opaque `dlUrl`, which redirects to the file once the seedbox has it.
+
+The request body is `{"hash": <infohash>}` — the only spelling the API accepts. A rejected request (HTTP 4xx or `ok: false`) raises `SonicBitError` instead of coming back as an empty list. A magnet whose metadata has not resolved yet is not an error: the seedbox lists a single 1-byte `<infohash>.meta` placeholder at `pct` 0 until peers supply the metadata.
+
+## Downloading
+
+Download links expect the same browser fingerprint and session cookie as the API, so stream them through the client:
+
+```python
+file = sb.torrents.details(hash).files[0]
+
+with sb.downloads.stream(file.download_url) as chunks, open(file.name, "wb") as fh:
+    for chunk in chunks:
+        fh.write(chunk)
+```
+
+Chunks are yielded as they arrive (1 MiB by default), the redirect is followed and the response is closed on exit. An HTTP error raises `SonicBitError` before any chunk, so an error page never lands on disk under the file's name. While a file is still at 0 % on the seedbox its link redirects to the web app's 404 page.
 
 ## Deleting
 

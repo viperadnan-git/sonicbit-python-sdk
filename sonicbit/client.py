@@ -12,7 +12,7 @@ from sonicbit.models import (
     TorrentDetails,
     TorrentList,
 )
-from sonicbit.resources import Files, RemoteDownloads, Storage, Torrents
+from sonicbit.resources import Downloads, Files, RemoteDownloads, Storage, Torrents
 from sonicbit.signup import Signup
 
 _REMOVAL = "and will be removed in the next major release"
@@ -21,7 +21,7 @@ _REMOVAL = "and will be removed in the next major release"
 class SonicBit(Auth, Signup):
     """SonicBit API client (2026 my.sonicbit.net platform).
 
-    Operations are grouped by area: ``torrents``, ``files``,
+    Operations are grouped by area: ``torrents``, ``files``, ``downloads``,
     ``remote_downloads`` and ``storage``. ``token``/``token_handler`` are
     deprecated and ignored (a password login always runs); the platform
     authenticates with the ``sb_jwt`` session cookie.
@@ -37,6 +37,7 @@ class SonicBit(Auth, Signup):
         super().__init__(email, password, token, token_handler)
         self.torrents = Torrents(self)
         self.files = Files(self)
+        self.downloads = Downloads(self)
         self.remote_downloads = RemoteDownloads(self)
         self.storage = Storage(self)
 

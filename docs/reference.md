@@ -21,6 +21,8 @@ icon: lucide/braces
 
 ::: sonicbit.resources.Files
 
+::: sonicbit.resources.Downloads
+
 ::: sonicbit.resources.RemoteDownloads
 
 ::: sonicbit.resources.Storage
