@@ -126,27 +126,123 @@ def test_list_error_message_raises(sb: SonicBit, api: HTTPServer):
         sb.torrents.list()
 
 
-def test_details_parses_files(sb: SonicBit, api: HTTPServer):
+def test_details_sends_hash_key_and_parses_files(sb: SonicBit, api: HTTPServer):
     api.expect_request(
-        "/api/seedbox/details", method="POST", json={"id": HASH}
+        "/api/seedbox/details", method="POST", json={"hash": HASH}
     ).respond_with_json(SEEDBOX_DETAILS)
 
     details = sb.torrents.details(HASH)
 
-    [file] = details.files
-    assert file.name == "bbb.mp4"
-    assert file.size == 276134947
-    assert file.progress == 42
-    assert file.download_url == "https://files.sonicbit.net/dl/Big Buck Bunny/bbb.mp4"
-    assert details.trackers == [{"url": "udp://tracker.example:6969"}]
+    video, subs = details.files
+    assert video.name == "bbb.mp4"
+    assert video.path == "bbb.mp4"
+    assert video.size == 276134947
+    assert video.size_text == "263.38 MB"
+    assert video.progress == 42
+    assert video.priority_label == "normal"
+    assert video.is_skipped is False
+    assert video.download_url == "https://dl59.sonicb.it/file/dl2/opaque-bbb"
+    assert video.extension == "mp4"
+    assert video.index == 0
+    assert subs.path == "Subs/English.srt"
+    assert subs.is_skipped is True
+    assert details.trackers == [{"proto": "UDP", "url": "udp://tracker.example:6969"}]
 
 
-def test_details_unresolved_metadata_is_empty(sb: SonicBit, api: HTTPServer):
+def test_details_rejected_request_raises_instead_of_empty(
+    sb: SonicBit, api: HTTPServer
+):
     api.expect_request("/api/seedbox/details").respond_with_json(
-        {"ok": False, "files": [], "trackers": []}
+        {"ok": False, "files": [], "trackers": []}, status=400
     )
 
-    assert sb.torrents.details(HASH).files == []
+    with pytest.raises(SonicBitError, match="400"):
+        sb.torrents.details(HASH)
+
+
+def test_details_ok_false_raises(sb: SonicBit, api: HTTPServer):
+    api.expect_request("/api/seedbox/details").respond_with_json(
+        {"ok": False, "msg": "Torrent not found", "files": [], "trackers": []}
+    )
+
+    with pytest.raises(SonicBitError, match="Torrent not found"):
+        sb.torrents.details(HASH)
+
+
+def test_details_unresolved_metadata_lists_placeholder(sb: SonicBit, api: HTTPServer):
+    """A magnet without peers comes back as a 1-byte <infohash>.meta entry, not an error."""
+    api.expect_request("/api/seedbox/details").respond_with_json(
+        {
+            "ok": True,
+            "files": [
+                {
+                    "name": f"{HASH}.meta",
+                    "size": "1 B",
+                    "bytes": 1,
+                    "pct": 0,
+                    "prio": "normal",
+                    "type": "doc",
+                    "index": 0,
+                    "dlUrl": "https://dl59.sonicb.it/file/dl2/opaque-meta",
+                    "ext": "meta",
+                    "streamable": False,
+                    "path": f"{HASH}.meta",
+                    "drivePath": f"{HASH}.meta",
+                }
+            ],
+            "trackers": [],
+        }
+    )
+
+    [placeholder] = sb.torrents.details(HASH).files
+    assert placeholder.name == f"{HASH}.meta"
+    assert placeholder.size == 1
+    assert placeholder.progress == 0
+
+
+def test_details_legacy_size_keys_still_parse(sb: SonicBit, api: HTTPServer):
+    api.expect_request("/api/seedbox/details").respond_with_json(
+        {
+            "ok": True,
+            "files": [
+                {
+                    "name": "old.bin",
+                    "sizeBytes": 123,
+                    "pct": 100,
+                    "drive_path": "/old.bin",
+                }
+            ],
+            "trackers": [],
+        }
+    )
+
+    [legacy] = sb.torrents.details(HASH).files
+    assert legacy.size == 123
+    assert legacy.download_url == "https://files.sonicbit.net/dl/old.bin"
+
+
+def test_details_human_size_only_is_parsed_from_binary_units(
+    sb: SonicBit, api: HTTPServer
+):
+    api.expect_request("/api/seedbox/details").respond_with_json(
+        {
+            "ok": True,
+            "files": [
+                {
+                    "name": "x.bin",
+                    "size": "39.06 KB",
+                    "pct": 100,
+                    "dlUrl": "https://dl/x",
+                }
+            ],
+            "trackers": [],
+        }
+    )
+
+    [file] = sb.torrents.details(HASH).files
+    # Human sizes are rounded on the wire ("39.06 KB" for 40000 bytes): approximate by design,
+    # which is why every caller should rely on the exact "bytes" key when present.
+    assert file.size == 39997
 
 
 def test_details_unexpected_payload_raises(sb: SonicBit, api: HTTPServer):

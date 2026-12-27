@@ -10,9 +10,14 @@ from sonicbit.models.torrent.torrent_file import TorrentFile
 class TorrentDetails(BaseModel):
     """Torrent file list from ``POST /api/seedbox/details``.
 
-    Payload: ``{"ok": bool, "files": [...], "trackers": [...]}``. A torrent
-    whose metadata has not resolved yet returns ``ok=false`` with empty
-    lists — surfaced as an empty details object rather than an error.
+    Payload: ``{"ok": bool, "files": [...], "trackers": [...]}``.
+
+    A request the server cannot honour (HTTP 4xx, or ``ok: false``) raises
+    :class:`~sonicbit.errors.SonicBitError` instead of coming back as an empty
+    list: the 2026 API answers a body without ``hash`` with HTTP 400 and empty
+    lists, which is indistinguishable from a torrent with nothing to download.
+    A magnet whose metadata has not resolved yet is *not* an error case — the
+    server lists a single 1-byte ``<infohash>.meta`` placeholder at ``pct`` 0.
     """
 
     files: List[TorrentFile]
@@ -30,6 +35,12 @@ class TorrentDetails(BaseModel):
 
         if msg := json_data.get("msg"):
             raise SonicBitError(f"Failed to get torrent details: {msg}")
+
+        status = int(getattr(response, "status_code", 200) or 200)
+        if status >= 400 or json_data.get("ok") is False:
+            raise SonicBitError(
+                f"Failed to get torrent details: HTTP {status} {str(json_data)[:200]}"
+            )
 
         if "files" not in json_data:
             raise SonicBitError(
