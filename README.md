@@ -30,6 +30,12 @@ for torrent in sb.torrents.list().torrents.values():
 
 for item in sb.files.list().items:
     print(item.name, item.size)
+
+# Stream a completed torrent's file through the same browser-like session
+file = sb.torrents.details(hash).files[0]
+with sb.downloads.stream(file.download_url) as chunks, open(file.name, "wb") as fh:
+    for chunk in chunks:
+        fh.write(chunk)
 ```
 
 Upgrading from the flat API (`sb.add_torrent()` and friends)? See [Migrating](https://sonicbit.readthedocs.io/page/migrating/).

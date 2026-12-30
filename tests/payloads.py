@@ -71,19 +71,42 @@ SEEDBOX_LIST = {
     "notices": [],
 }
 
+# POST /api/seedbox/details {"hash": ...} – shape captured from the live API on 2026-12-27.
+# "size" is human-readable and "bytes" is the exact count; "name" is the basename and
+# "path" the in-torrent path; "prio" is normal | high | skip; "dlUrl" redirects to the file.
 SEEDBOX_DETAILS = {
     "ok": True,
     "files": [
         {
             "name": "bbb.mp4",
-            "sizeBytes": 276134947,
+            "size": "263.38 MB",
+            "bytes": 276134947,
             "pct": 42,
-            "drive_path": "/Big Buck Bunny/bbb.mp4",
-            "priority": 1,
+            "prio": "normal",
+            "type": "video",
             "index": 0,
-        }
+            "dlUrl": "https://dl59.sonicb.it/file/dl2/opaque-bbb",
+            "ext": "mp4",
+            "streamable": True,
+            "path": "bbb.mp4",
+            "drivePath": "Big Buck Bunny/bbb.mp4",
+        },
+        {
+            "name": "English.srt",
+            "size": "88 KB",
+            "bytes": 90112,
+            "pct": 0,
+            "prio": "skip",
+            "type": "doc",
+            "index": 1,
+            "dlUrl": "https://dl59.sonicb.it/file/dl2/opaque-srt",
+            "ext": "srt",
+            "streamable": False,
+            "path": "Subs/English.srt",
+            "drivePath": "Big Buck Bunny/Subs/English.srt",
+        },
     ],
-    "trackers": [{"url": "udp://tracker.example:6969"}],
+    "trackers": [{"proto": "UDP", "url": "udp://tracker.example:6969"}],
 }
 
 REMOTE_TASK = {

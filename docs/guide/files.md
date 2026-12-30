@@ -15,7 +15,7 @@ for item in sb.files.list().items:
     print(kind, item.name, item.size, item.download_url)
 ```
 
-Each item is a [`File`](../reference.md#sonicbit.models.File).
+Each item is a [`File`](../reference.md#sonicbit.models.File). `download_url` is the direct link for a file (empty for folders); stream it with [`downloads.stream()`](torrents.md#downloading).
 
 ## Folders
 

@@ -109,11 +109,16 @@ class Torrents(Resource):
         return TorrentList.from_response(response)
 
     def details(self, hash: str) -> TorrentDetails:
+        """Fetch a torrent's files via ``POST /api/seedbox/details`` ``{"hash": ...}``.
+
+        The body key is ``hash`` – what the web app sends. The server answers a body
+        keyed ``id`` with HTTP 400 and empty lists.
+        """
         logger.debug("Fetching torrent details hash=%s", hash)
         response = self._request(
             method="POST",
             url=self.url("/seedbox/details"),
-            json={"id": hash},
+            json={"hash": hash},
         )
         return TorrentDetails.from_response(response)
 
